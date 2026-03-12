@@ -4479,6 +4479,8 @@ static inline const char *redactLogCstr(const char *s) {
 
 int iAmMaster(void);
 
+void myCommand(client *c);
+
 #define STRINGIFY_(x) #x
 #define STRINGIFY(x) STRINGIFY_(x)
 
