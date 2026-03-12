@@ -1346,11 +1346,18 @@ void flushdbCommand(client *c) {
 
 /* This command implements DEL and UNLINK. */
 void delGenericCommand(client *c, int lazy) {
-    int numdel = 0, j;
+    int numdel = 0, numprot = 0, j;
 
     for (j = 1; j < c->argc; j++) {
         if (expireIfNeeded(c->db, c->argv[j], NULL, 0) == KEY_DELETED)
             continue;
+
+        sds keyName = c->argv[j]->ptr;
+        if (sdslen(keyName) >= 10 && !strncmp(keyName, "PROTECTED_", 10)) {
+            numprot++;
+            continue;
+        }
+
         int deleted  = lazy ? dbAsyncDelete(c->db,c->argv[j]) :
                               dbSyncDelete(c->db,c->argv[j]);
         if (deleted) {
@@ -1361,6 +1368,12 @@ void delGenericCommand(client *c, int lazy) {
             numdel++;
         }
     }
+    
+    if (numprot != 0) {
+        addReplyErrorFormat(c, "Deleted %d keys but cannot delete %d protected keys!", numdel, numprot);
+        return;
+    }
+
     addReplyLongLong(c,numdel);
 }
 
