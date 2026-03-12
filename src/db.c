@@ -2740,6 +2740,7 @@ static void deleteKeyAndPropagate(redisDb *db, robj *keyobj, int notify_type, lo
 
 /* Delete the specified expired key and propagate. */
 void deleteExpiredKeyAndPropagate(redisDb *db, robj *keyobj) {
+    serverLog(LL_NOTICE, "Key (%s) expired. Deleting...", (char *)keyobj->ptr);
     deleteKeyAndPropagate(db, keyobj, NOTIFY_EXPIRED, NULL);
 }
 
