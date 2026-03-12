@@ -8029,4 +8029,8 @@ int main(int argc, char **argv) {
     return 0;
 }
 
+void myCommand(client *c) {
+    addReplyLongLong(c, 50);
+}
+
 /* The End */
